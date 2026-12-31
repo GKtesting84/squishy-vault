@@ -2542,7 +2542,7 @@
         const card = document.createElement('div');
         card.className = 'wood-cubby rounded-2xl p-2.5 flex flex-col items-center gap-1';
         card.innerHTML = `
-          ${owned ? `<div class="w-20 h-20">${renderSquishyVisual(it)}</div>` : `<div class="w-20 h-20 flex items-center justify-center"><span class="text-5xl font-black text-[#c9a7c7] drop-shadow-sm">?</span></div>`
+          ${owned ? `<div class="w-20 h-20">${renderSquishyVisual(it)}</div>` : `<div class="w-20 h-20 flex items-center justify-center"><span class="text-5xl font-black text-[#c9a7c7] drop-shadow-sm">?</span></div>`}
           <span class="text-[11px] font-extrabold text-[#4a3531] text-center truncate w-full">${owned ? it.name : '???'}</span>
           <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${owned ? `rarity-${it.rarity}` : 'bg-[#e9d5ff] text-[#7c5c7d]'}">${owned ? it.rarity : 'Secret'}</span>
         `;
@@ -2738,7 +2738,7 @@
           card.className = 'wood-cubby rounded-2xl p-2.5 flex flex-col items-center gap-1 relative';
           card.innerHTML = `
             ${count > 0 ? `<span class="absolute top-1.5 right-1.5 bg-[#4a3531] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">x${count}</span>` : ''}
-            ${count > 0 ? `<div class="w-20 h-20">${renderSquishyVisual(s)}</div>` : `<div class="w-20 h-20 flex items-center justify-center"><span class="text-5xl font-black text-[#c9a7c7] drop-shadow-sm">?</span></div>`
+            ${count > 0 ? `<div class="w-20 h-20">${renderSquishyVisual(s)}</div>` : `<div class="w-20 h-20 flex items-center justify-center"><span class="text-5xl font-black text-[#c9a7c7] drop-shadow-sm">?</span></div>`}
             <span class="text-[11px] font-extrabold text-[#4a3531] text-center truncate w-full">${count > 0 ? s.name : '???'}</span>
             <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${count > 0 ? `rarity-${s.rarity}` : 'bg-[#e9d5ff] text-[#7c5c7d]'}">${count > 0 ? s.rarity : 'Secret'}</span>
           `;
