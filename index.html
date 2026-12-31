@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Squishy Vault" />
-  <title>Squishy Vault v1.3 — 11+ Revision &amp; Trading</title>
+  <title>Squishy Vault v1.4 — 11+ Revision &amp; Trading</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2378,15 +2378,15 @@
     // =========================================================================
     // 2. SAVE STATE (LOCALSTORAGE)
     // =========================================================================
-    const SAVE_KEY = 'squishy_vault_save_v3';
+    const SAVE_KEY = 'squishy_vault_save_v4';
     function defaultSave() {
       return {
         tokens: 60,
         streak: 0,
         bags: { standard: 1, sparkle: 0, golden: 0 },
-        owned: { classic_dumpling: 2, galaxy_dumpling: 1, rainbow_cube: 1, sugar_cube: 1 },
+        owned: { classic_dumpling: 2 },
         accessoriesOwned: ['bow', 'crown'],
-        equipped: { galaxy_dumpling: ['crown'] },
+        equipped: {},
         tradesDone: 0,
         charmCharges: 0,
         topicStats: {}
@@ -2542,9 +2542,9 @@
         const card = document.createElement('div');
         card.className = 'wood-cubby rounded-2xl p-2.5 flex flex-col items-center gap-1';
         card.innerHTML = `
-          <div class="w-20 h-20 ${owned ? '' : 'grayscale opacity-45'}">${renderSquishyVisual(it)}</div>
-          <span class="text-[11px] font-extrabold text-[#4a3531] text-center truncate w-full">${it.name}</span>
-          <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full rarity-${it.rarity}">${it.rarity}</span>
+          ${owned ? `<div class="w-20 h-20">${renderSquishyVisual(it)}</div>` : `<div class="w-20 h-20 flex items-center justify-center"><span class="text-5xl font-black text-[#c9a7c7] drop-shadow-sm">?</span></div>`
+          <span class="text-[11px] font-extrabold text-[#4a3531] text-center truncate w-full">${owned ? it.name : '???'}</span>
+          <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${owned ? `rarity-${it.rarity}` : 'bg-[#e9d5ff] text-[#7c5c7d]'}">${owned ? it.rarity : 'Secret'}</span>
         `;
         grid.appendChild(card);
       });
@@ -2738,9 +2738,9 @@
           card.className = 'wood-cubby rounded-2xl p-2.5 flex flex-col items-center gap-1 relative';
           card.innerHTML = `
             ${count > 0 ? `<span class="absolute top-1.5 right-1.5 bg-[#4a3531] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">x${count}</span>` : ''}
-            <div class="w-20 h-20 ${count > 0 ? '' : 'grayscale opacity-40'}">${renderSquishyVisual(s)}</div>
-            <span class="text-[11px] font-extrabold text-[#4a3531] text-center truncate w-full">${s.name}</span>
-            <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full rarity-${s.rarity}">${s.rarity}</span>
+            ${count > 0 ? `<div class="w-20 h-20">${renderSquishyVisual(s)}</div>` : `<div class="w-20 h-20 flex items-center justify-center"><span class="text-5xl font-black text-[#c9a7c7] drop-shadow-sm">?</span></div>`
+            <span class="text-[11px] font-extrabold text-[#4a3531] text-center truncate w-full">${count > 0 ? s.name : '???'}</span>
+            <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${count > 0 ? `rarity-${s.rarity}` : 'bg-[#e9d5ff] text-[#7c5c7d]'}">${count > 0 ? s.rarity : 'Secret'}</span>
           `;
           grid.appendChild(card);
         });
@@ -2751,7 +2751,7 @@
     // =========================================================================
     // 8. CUSTOMISE SHOP
     // =========================================================================
-    let activeCustomToyId = 'galaxy_dumpling';
+    let activeCustomToyId = 'classic_dumpling';
     function renderCustomise() {
       const sel = document.getElementById('customise-select-toy');
       const ownedToys = SQUISHY_CATALOGUE.filter(s => (save.owned[s.id] || 0) > 0);
