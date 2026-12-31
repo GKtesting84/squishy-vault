@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Squishy Vault" />
-  <title>Squishy Vault v1.4 — 11+ Revision &amp; Trading</title>
+  <title>Squishy Vault v1.5 — 11+ Revision &amp; Trading</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,6 +89,7 @@
         <span class="px-3 py-1.5 rounded-full bg-[#fff1f2] text-[#be123c] border border-[#fecdd3]" id="stat-streak">Streak: 0 🔥</span>
         <span class="px-3 py-1.5 rounded-full bg-[#fefce8] text-[#a16207] border border-[#fde68a]" id="stat-tokens">Tokens: 60 🪙</span>
         <span class="px-3 py-1.5 rounded-full bg-[#f3e8ff] text-[#6b21a8] border border-[#e9d5ff]" id="stat-bags">Bags: 1 🛍️</span>
+        <button id="player-chip" class="px-3 py-1.5 rounded-full bg-[#fdf2f8] text-[#be185d] border border-[#f9a8d4] transition" title="Player / avatar">👤 Player</button>
         <button id="btn-reset" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#fee2e2] text-[#7a605a] border border-[#e5e7eb] transition" title="Reset Save">
           Reset
         </button>
@@ -262,6 +263,39 @@
         </button>
       </div>
     </section>
+  </div>
+
+
+  <!-- START / PLAYER / AVATAR OVERLAY -->
+  <div id="player-overlay" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div class="glass-card rounded-3xl max-w-2xl mx-auto p-5 flex flex-col gap-4 my-4">
+      <div class="text-center">
+        <h2 class="font-display text-2xl font-bold text-[#4a3531]">Squishy Vault</h2>
+        <p id="player-overlay-sub" class="text-xs font-bold text-[#7c5c7d]">Who's playing?</p>
+      </div>
+      <div id="profile-list" class="flex flex-wrap justify-center gap-3"></div>
+      <div id="avatar-editor" class="hidden flex-col gap-3">
+        <div class="flex flex-col sm:flex-row gap-4 items-center">
+          <div class="wood-cubby rounded-3xl p-3 shrink-0"><div id="avatar-preview" class="w-40 h-48"></div></div>
+          <div class="flex-1 w-full flex flex-col gap-3">
+            <label class="text-xs font-extrabold text-[#7c5c7d]">Username
+              <input id="username-input" maxlength="16" placeholder="e.g. SquishyQueen" class="mt-1 w-full rounded-xl border-2 border-[#e9d5ff] bg-white px-3 py-2 text-sm font-bold text-[#4a3531]" />
+            </label>
+            <div id="avatar-options" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold text-[#7c5c7d] mb-1.5">Bag charm — pick a squishy you own 👜</p>
+          <div id="charm-picker" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-1"></div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-player-save" class="btn-bouncy flex-1 py-3 rounded-2xl font-display font-bold text-white bg-gradient-to-r from-[#ff7ab2] to-[#9b72ff] shadow-md">Start Playing ▶</button>
+          <button id="btn-player-cancel" class="hidden btn-bouncy px-5 py-3 rounded-2xl font-bold text-sm bg-white border-2 border-[#e9d5ff] text-[#7c5c7d]">Cancel</button>
+        </div>
+      </div>
+      <button id="btn-switch-player" class="hidden btn-bouncy w-full py-2.5 rounded-2xl font-bold text-sm bg-white border-2 border-[#e9d5ff] text-[#7c5c7d]">⇄ Switch Player</button>
+      <button id="btn-new-player" class="btn-bouncy w-full py-3 rounded-2xl font-display font-bold text-white bg-gradient-to-r from-[#ff7ab2] to-[#9b72ff] shadow-md">＋ New Player</button>
+    </div>
   </div>
 
   <!-- TOAST -->
@@ -2969,12 +3003,201 @@
       showToast('Progress reset!');
     });
 
+
+    // =========================================================================
+    // PLAYERS, PROFILES & AVATAR
+    // =========================================================================
+    const PROFILES_KEY = 'squishy_vault_profiles_v1';
+    const SKIN_TONES = ['#ffe0bd','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a21'];
+    const HAIR_STYLES = ['long','bob','bun','short','spiky','curly'];
+    const HAIR_COLOURS = ['#3b2314','#6b4423','#b07d4f','#e8c07d','#c0c0c0','#ff7ab2','#9b72ff','#4aa3df','#3ec97f','#e23b3b'];
+    const TOP_COLOURS = ['#ff7ab2','#9b72ff','#4aa3df','#3ec97f','#ffb020','#ff5d5d','#2ec4b6','#f8f4ff'];
+    const BOTTOM_COLOURS = ['#5b7fff','#3b3b6d','#ff9ecb','#7ac74f','#8a5a44','#444444','#b388ff'];
+    const BAG_COLOURS = ['#ff7ab2','#9b72ff','#ffb020','#2ec4b6','#ff5d5d','#4aa3df','#f8f4ff','#8a5a44'];
+    function defaultAvatar(){ return { skin:1, hairStyle:'long', hairColour:1, top:0, bottom:0, bag:0, charm:'classic_dumpling' }; }
+    let profileStore = { current:null, profiles:{} };
+    try { const rawP = localStorage.getItem(PROFILES_KEY); if (rawP) profileStore = JSON.parse(rawP); } catch(_){}
+    let currentPlayer = null;
+    let editingAvatar = defaultAvatar();
+    let editingNew = true;
+
+    function saveProfileStore(){ try{ localStorage.setItem(PROFILES_KEY, JSON.stringify(profileStore)); }catch(_){} }
+    const _persistBase = persist;
+    persist = function(){
+      _persistBase();
+      if (currentPlayer && profileStore.profiles[currentPlayer]) {
+        profileStore.profiles[currentPlayer].save = JSON.parse(JSON.stringify(save));
+        saveProfileStore();
+      }
+    };
+
+    function avatarSVG(a){
+      const skin=SKIN_TONES[a.skin], hair=HAIR_COLOURS[a.hairColour], top=TOP_COLOURS[a.top], bottom=BOTTOM_COLOURS[a.bottom], bag=BAG_COLOURS[a.bag];
+      const charmItem = SQUISHY_CATALOGUE.find(s=>s.id===a.charm) || SQUISHY_CATALOGUE[0];
+      let hairBack='', hairFront='';
+      if(a.hairStyle==='long'){ hairBack=`<path d="M62 78 Q58 30 100 26 Q142 30 138 78 L142 138 Q120 128 128 96 L72 96 Q80 128 58 138 Z" fill="${hair}"/>`; }
+      if(a.hairStyle==='bob'){ hairBack=`<path d="M60 92 Q54 28 100 24 Q146 28 140 92 Q128 104 126 84 L74 84 Q72 104 60 92Z" fill="${hair}"/>`; }
+      if(a.hairStyle==='curly'){ hairBack=[70,86,102,118,132].map(x=>`<circle cx="${x}" cy="${x%2?34:28}" r="17" fill="${hair}"/>`).join('')+`<circle cx="62" cy="56" r="15" fill="${hair}"/><circle cx="138" cy="56" r="15" fill="${hair}"/>`; }
+      if(a.hairStyle==='bun'){ hairFront=`<circle cx="100" cy="20" r="15" fill="${hair}"/><path d="M64 62 Q66 28 100 26 Q134 28 136 62 Q118 44 100 44 Q82 44 64 62Z" fill="${hair}"/>`; }
+      if(a.hairStyle==='short'){ hairFront=`<path d="M63 66 Q62 26 100 24 Q138 26 137 66 Q124 42 100 42 Q76 42 63 66Z" fill="${hair}"/>`; }
+      if(a.hairStyle==='spiky'){ hairFront=`<path d="M64 64 L70 30 L86 44 L96 18 L108 42 L124 24 L130 48 L140 40 L136 66 Q118 44 100 44 Q80 44 64 64Z" fill="${hair}"/>`; }
+      if(a.hairStyle==='long'||a.hairStyle==='bob'||a.hairStyle==='curly'){ hairFront=`<path d="M64 64 Q68 30 100 28 Q132 30 136 64 Q120 42 100 42 Q80 42 64 64Z" fill="${hair}"/>`; }
+      return `<svg viewBox="0 0 200 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        ${hairBack}
+        <rect x="84" y="196" width="13" height="34" rx="6" fill="${bottom}"/><rect x="104" y="196" width="13" height="34" rx="6" fill="${bottom}"/>
+        <ellipse cx="89" cy="233" rx="11" ry="6" fill="#4a3531"/><ellipse cx="112" cy="233" rx="11" ry="6" fill="#4a3531"/>
+        <path d="M72 128 Q100 116 128 128 L134 202 Q100 212 66 202 Z" fill="${bottom}"/>
+        <path d="M68 96 Q100 84 132 96 L128 150 Q100 160 72 150 Z" fill="${top}"/>
+        <path d="M70 100 Q48 122 52 152" stroke="${skin}" stroke-width="15" stroke-linecap="round" fill="none"/>
+        <path d="M130 100 Q150 118 148 140" stroke="${skin}" stroke-width="15" stroke-linecap="round" fill="none"/>
+        <path d="M76 92 L146 158" stroke="${bag}" stroke-width="7" stroke-linecap="round"/>
+        <rect x="126" y="148" width="52" height="46" rx="14" fill="${bag}"/>
+        <path d="M126 166 Q152 178 178 166 L178 180 Q152 192 126 180Z" fill="rgba(0,0,0,0.14)"/>
+        <circle cx="152" cy="160" r="5" fill="#fff"/>
+        <line x1="168" y1="190" x2="168" y2="202" stroke="#c9a227" stroke-width="3"/>
+        <circle cx="168" cy="216" r="16" fill="#fff" stroke="#f3c6dd" stroke-width="3"/>
+        <image href="${charmItem.image}" x="154" y="202" width="28" height="28"/>
+        <rect x="92" y="82" width="16" height="18" rx="6" fill="${skin}"/>
+        <circle cx="100" cy="60" r="37" fill="${skin}"/>
+        ${hairFront}
+        <circle cx="87" cy="64" r="4" fill="#333"/><circle cx="113" cy="64" r="4" fill="#333"/>
+        <circle cx="88.5" cy="62.5" r="1.4" fill="#fff"/><circle cx="114.5" cy="62.5" r="1.4" fill="#fff"/>
+        <path d="M92 76 Q100 83 108 76" stroke="#b3546e" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <ellipse cx="76" cy="74" rx="7" ry="4.5" fill="#ffb3c9" opacity="0.8"/><ellipse cx="124" cy="74" rx="7" ry="4.5" fill="#ffb3c9" opacity="0.8"/>
+      </svg>`;
+    }
+
+    function renderAvatarPreview(){ document.getElementById('avatar-preview').innerHTML = avatarSVG(editingAvatar); }
+    function swatchRow(label, colours, key){
+      return `<div class="flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-extrabold text-[#7c5c7d] w-16">${label}</span>` +
+        colours.map((c,i)=>`<button data-av="${key}:${i}" class="w-7 h-7 rounded-full border-2 ${editingAvatar[key]===i?'border-[#be185d] scale-110':'border-white shadow'}" style="background:${c}"></button>`).join('') + `</div>`;
+    }
+    function renderAvatarOptions(){
+      document.getElementById('avatar-options').innerHTML =
+        swatchRow('Skin', SKIN_TONES, 'skin') +
+        `<div class="flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-extrabold text-[#7c5c7d] w-16">Hair style</span>` +
+        HAIR_STYLES.map(s=>`<button data-av="hairStyle:${s}" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border-2 ${editingAvatar.hairStyle===s?'bg-[#fdf2f8] border-[#be185d] text-[#be185d]':'bg-white border-[#e9d5ff] text-[#7c5c7d]'}">${s}</button>`).join('') + `</div>` +
+        swatchRow('Hair', HAIR_COLOURS, 'hairColour') +
+        swatchRow('Top', TOP_COLOURS, 'top') +
+        swatchRow('Bottoms', BOTTOM_COLOURS, 'bottom') +
+        swatchRow('Bag', BAG_COLOURS, 'bag');
+      document.querySelectorAll('[data-av]').forEach(b=>b.addEventListener('click',()=>{
+        const [k,v]=b.dataset.av.split(':');
+        editingAvatar[k] = isNaN(+v) ? v : +v;
+        renderAvatarOptions(); renderAvatarPreview();
+      }));
+      const ownedIds = SQUISHY_CATALOGUE.filter(s=>(save.owned[s.id]||0)>0);
+      const charmPool = editingNew ? [SQUISHY_CATALOGUE[0]] : (ownedIds.length?ownedIds:[SQUISHY_CATALOGUE[0]]);
+      if(!charmPool.some(s=>s.id===editingAvatar.charm)) editingAvatar.charm = charmPool[0].id;
+      document.getElementById('charm-picker').innerHTML = charmPool.map(s=>
+        `<button data-charm="${s.id}" title="${s.name}" class="w-14 h-14 rounded-2xl border-2 p-1 bg-white ${editingAvatar.charm===s.id?'border-[#be185d] scale-105':'border-[#e9d5ff]'}">${renderSquishyVisual(s)}</button>`).join('');
+      document.querySelectorAll('[data-charm]').forEach(b=>b.addEventListener('click',()=>{
+        editingAvatar.charm=b.dataset.charm; renderAvatarOptions(); renderAvatarPreview();
+      }));
+    }
+
+    function renderProfileList(){
+      const names = Object.keys(profileStore.profiles);
+      document.getElementById('profile-list').innerHTML = names.map(n=>{
+        const pr = profileStore.profiles[n];
+        const unlocked = SQUISHY_CATALOGUE.filter(s=>((pr.save&&pr.save.owned)||{})[s.id]>0).length;
+        return `<button data-profile="${n}" class="btn-bouncy w-28 rounded-3xl border-2 border-[#e9d5ff] bg-white p-2 flex flex-col items-center gap-1">
+          <div class="w-20 h-24 pointer-events-none">${avatarSVG(pr.avatar||defaultAvatar())}</div>
+          <span class="text-xs font-extrabold text-[#4a3531] truncate w-full text-center">${n}</span>
+          <span class="text-[10px] font-bold text-[#7c5c7d]">${unlocked} / 100 squishies</span></button>`;
+      }).join('');
+      document.querySelectorAll('[data-profile]').forEach(b=>b.addEventListener('click',()=>selectPlayer(b.dataset.profile)));
+    }
+
+    function showPlayerOverlay(mode){
+      const ov=document.getElementById('player-overlay');
+      ov.classList.remove('hidden');
+      const editor=document.getElementById('avatar-editor');
+      if(mode==='edit'){
+        editingNew=false;
+        editingAvatar = JSON.parse(JSON.stringify(profileStore.profiles[currentPlayer].avatar||defaultAvatar()));
+        document.getElementById('username-input').value=currentPlayer;
+        document.getElementById('username-input').disabled=true;
+        document.getElementById('player-overlay-sub').textContent='Customise your avatar — your bag charm can be any squishy you own!';
+        document.getElementById('profile-list').classList.add('hidden');
+        document.getElementById('btn-new-player').classList.add('hidden');
+        document.getElementById('btn-switch-player').classList.remove('hidden');
+        document.getElementById('btn-player-cancel').classList.remove('hidden');
+        document.getElementById('btn-player-save').textContent='Save Avatar ✓';
+        editor.classList.remove('hidden'); editor.classList.add('flex');
+        renderAvatarOptions(); renderAvatarPreview();
+      } else {
+        document.getElementById('player-overlay-sub').textContent = Object.keys(profileStore.profiles).length ? "Who's playing?" : 'Create your player to start collecting!';
+        document.getElementById('profile-list').classList.remove('hidden');
+        document.getElementById('btn-new-player').classList.remove('hidden');
+        document.getElementById('btn-switch-player').classList.add('hidden');
+        editor.classList.add('hidden'); editor.classList.remove('flex');
+        renderProfileList();
+      }
+    }
+    function hidePlayerOverlay(){ document.getElementById('player-overlay').classList.add('hidden'); }
+
+    function selectPlayer(name){
+      currentPlayer=name; profileStore.current=name; saveProfileStore();
+      const pr=profileStore.profiles[name];
+      const base=defaultSave();
+      save={...base,...(pr.save||{}), bags:{...base.bags,...((pr.save||{}).bags||{})},
+        owned:{...((pr.save||{}).owned||base.owned)}, equipped:{...((pr.save||{}).equipped||{})},
+        topicStats:(pr.save||{}).topicStats||{}};
+      hidePlayerOverlay(); refreshPlayerChip();
+      renderHeader(); renderFeaturedShelf(); switchTab('home');
+      showToast(`Welcome back, ${name}! 👋`);
+    }
+    function refreshPlayerChip(){
+      document.getElementById('player-chip').textContent = currentPlayer ? `👤 ${currentPlayer}` : '👤 Player';
+    }
+
+    document.getElementById('btn-new-player').addEventListener('click',()=>{
+      editingNew=true; editingAvatar=defaultAvatar();
+      document.getElementById('username-input').value='';
+      document.getElementById('username-input').disabled=false;
+      document.getElementById('player-overlay-sub').textContent='Create your player!';
+      document.getElementById('profile-list').classList.add('hidden');
+      document.getElementById('btn-new-player').classList.add('hidden');
+      document.getElementById('btn-player-cancel').classList.toggle('hidden', !currentPlayer);
+      document.getElementById('btn-player-save').textContent='Start Playing ▶';
+      const editor=document.getElementById('avatar-editor');
+      editor.classList.remove('hidden'); editor.classList.add('flex');
+      renderAvatarOptions(); renderAvatarPreview();
+    });
+    document.getElementById('btn-player-cancel').addEventListener('click',()=>{
+      if(currentPlayer) hidePlayerOverlay(); else showPlayerOverlay('select');
+    });
+    document.getElementById('btn-player-save').addEventListener('click',()=>{
+      if(!editingNew){
+        profileStore.profiles[currentPlayer].avatar=JSON.parse(JSON.stringify(editingAvatar));
+        saveProfileStore(); hidePlayerOverlay(); showToast('Avatar saved! ✨'); return;
+      }
+      const name=document.getElementById('username-input').value.trim();
+      if(!name){ showToast('Pick a username first! ✏️'); return; }
+      if(profileStore.profiles[name]){ showToast('That username is taken on this device!'); return; }
+      const isFirst = Object.keys(profileStore.profiles).length===0;
+      profileStore.profiles[name]={ avatar:JSON.parse(JSON.stringify(editingAvatar)),
+        save: isFirst ? JSON.parse(JSON.stringify(save)) : defaultSave() };
+      saveProfileStore();
+      selectPlayer(name);
+    });
+    document.getElementById('btn-switch-player').addEventListener('click',()=>showPlayerOverlay('select'));
+    document.getElementById('player-chip').addEventListener('click',()=>{
+      if(currentPlayer) showPlayerOverlay('edit'); else showPlayerOverlay('select');
+    });
+
     // BOOT
     document.getElementById('header-logo').innerHTML = renderSquishyVisual(SQUISHY_CATALOGUE[0], []);
     syncSetupBtns();
     renderHeader();
     renderFeaturedShelf();
     switchTab('home');
+    if (profileStore.current && profileStore.profiles[profileStore.current]) {
+      selectPlayer(profileStore.current);
+    } else {
+      showPlayerOverlay('select');
+    }
   </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 </body>
