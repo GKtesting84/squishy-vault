@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Squishy Vault" />
-  <title>Squishy Vault v1.9.1 — 11+ Revision &amp; Trading</title>
+  <title>Squishy Vault v1.9.2 — 11+ Revision &amp; Trading</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3509,7 +3509,7 @@
       {id:'curlyboy',label:'Curly hair boy',outfits:[['tee','Tee'],['basketball','Basketball top'],['superhero','Superhero'],['rugby','Rugby top'],['puffer','Puffer jacket']]}
     ];
     const AVATAR_ACCS = [['none','None'],['glasses','Glasses'],['glasses_star','Star specs'],['sunglasses','Sunglasses'],['cap_pink','Pink cap'],['cap_blue','Blue cap'],['cap_black','Black cap'],['cap_mint','Mint cap'],['beanie_lavender','Lavender beanie'],['beanie_cream','Cream beanie'],['beanie_pink','Pink beanie'],['beanie_navy','Navy beanie'],['tophat','Top hat'],['bow','Bow'],['headphones_pink','Pink headphones'],['headphones_black','Black headphones']];
-    const ACC_DEFAULT = {glasses:[50,46,40],glasses_star:[50,46,42],sunglasses:[50,46,42],cap_pink:[50,23,44],cap_blue:[50,23,44],cap_black:[50,23,44],cap_mint:[50,23,44],beanie_lavender:[50,25,50],beanie_cream:[50,25,50],beanie_pink:[50,25,50],beanie_navy:[50,25,50],tophat:[50,22,54],bow:[68,24,28],lips:[50,57,19],headphones_pink:[50,42,68],headphones_black:[50,42,68]};
+    const ACC_DEFAULT = {glasses:[50,50,34],glasses_star:[50,50,36],sunglasses:[50,50,36],cap_pink:[50,24,38],cap_blue:[50,24,38],cap_black:[50,24,38],cap_mint:[50,24,38],beanie_lavender:[50,23,40],beanie_cream:[50,23,40],beanie_pink:[50,23,40],beanie_navy:[50,23,40],tophat:[50,17,42],bow:[64,28,24],lips:[50,57,19],headphones_pink:[50,40,58],headphones_black:[50,40,58]};
     const TEE_COLOURS = [['#ffffff','White'],['#ffb7d5','Pink'],['#b8f1cc','Mint'],['#aee1ff','Sky'],['#d9c6ff','Lavender'],['#ffb59e','Coral'],['#fff3a6','Yellow'],['#3a3a44','Black']];
     const AVATAR_BGS = [
       ['grad_pink','Pink gradient','linear-gradient(160deg,#ffe3f1,#e3f2ff)'],['grad_mint','Mint gradient','linear-gradient(160deg,#e6ffef,#fff6d8)'],
@@ -3590,7 +3590,7 @@
       const layer=(src,x,y,s,drag)=>`<img src="${src}" ${drag?`data-drag="${drag}"`:''} style="position:absolute;left:${x}%;top:${y}%;width:${s}%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(90,40,80,.35));${drag?'cursor:grab;touch-action:none;':''}" alt=""/>`;
       return `<div class="avatar-stage" style="position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:${bgDef[2]||'#ffe3f1'};${frameStyles[a.frame]||frameStyles.pink};box-sizing:border-box">
         ${bgDef[2]?'':`<img src="${avArt(bgDef[0])}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt=""/>`}
-        <img src="${avArt(ch.id+'_'+outfit)}" ${outfit==='tee'?`data-tee="${a.tee}" data-charid="${ch.id}"`:''} style="position:absolute;left:4%;top:8%;width:92%;height:94%;object-fit:cover" alt=""/>
+        <img src="${avArt(ch.id+'_'+outfit)}" ${outfit==='tee'?`data-tee="${a.tee}" data-charid="${ch.id}"`:''} style="position:absolute;left:11%;top:16%;width:78%;height:82%;object-fit:cover" alt=""/>
         ${a.acc!=='none'?layer(avArt('acc_'+a.acc),a.accX,a.accY,a.accS,'acc'):''}
         ${a.gloss?layer(avArt('acc_lipgloss'),a.glossX,a.glossY,a.glossS,'gloss'):''}
         ${layer(buddy.image,a.buddyX,a.buddyY,a.buddyS,'buddy')}
