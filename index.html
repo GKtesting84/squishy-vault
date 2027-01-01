@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Squishy Vault" />
-  <title>Squishy Vault v1.8.2 — 11+ Revision &amp; Trading</title>
+  <title>Squishy Vault v1.8.3 — 11+ Revision &amp; Trading</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3526,8 +3526,8 @@
       const a=migrateAvatar(rawA);
       const buddy=SQUISHY_CATALOGUE.find(x=>x.id===a.buddy)||SQUISHY_CATALOGUE[0];
       const charImg=AVATAR_ART[AVATAR_CHARS[a.char]+(a.expr?'_expr':'')];
-      const outfitPos={hoodie:'width:76%;left:12%;bottom:-7%',dungarees:'width:72%;left:14%;bottom:-21%',varsity:'width:78%;left:11%;bottom:-8%'};
-      const accPos={glasses_round:'width:44%;left:28%;top:37%',glasses_star:'width:46%;left:27%;top:36%',cap:'width:50%;left:25%;top:-1%',beanie:'width:52%;left:24%;top:-3%',headphones:'width:62%;left:19%;top:3%',bow:'width:28%;left:56%;top:2%;transform:rotate(12deg)'};
+      const outfitPos={hoodie:'width:70%;left:15%;top:42%;clip-path:inset(30% 0 0 0)',dungarees:'width:66%;left:17%;top:60%',varsity:'width:70%;left:15%;top:62%'};
+      const accPos={glasses_round:'width:34%;left:33%;top:36%',glasses_star:'width:36%;left:32%;top:35%',cap:'width:54%;left:23%;top:-10%',beanie:'width:54%;left:23%;top:-11%',headphones:'width:68%;left:16%;top:2%',bow:'width:22%;left:60%;top:10%;transform:rotate(12deg)'};
       return `<div style="position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:${AVATAR_BGS[a.bg]};border:${AVATAR_FRAMES[a.frame]};box-sizing:border-box">
         <img src="${charImg}" style="position:absolute;left:0;top:-1.5%;width:100%;height:103%;object-fit:cover" alt=""/>
         ${a.outfit!=='none'?`<img src="${AVATAR_ART['outfit_'+a.outfit]}" style="position:absolute;${outfitPos[a.outfit]}" alt=""/>`:''}
