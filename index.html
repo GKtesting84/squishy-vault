@@ -3525,10 +3525,10 @@
       const a=migrateAvatar(rawA);
       const buddy=SQUISHY_CATALOGUE.find(x=>x.id===a.buddy)||SQUISHY_CATALOGUE[0];
       const charImg=AVATAR_ART[AVATAR_CHARS[a.char]+(a.expr?'_expr':'')];
-      const outfitPos={hoodie:'width:72%;left:14%;bottom:-4%',dungarees:'width:66%;left:17%;bottom:-16%',varsity:'width:72%;left:14%;bottom:-5%'};
-      const accPos={glasses_round:'width:54%;left:23%;top:41%',glasses_star:'width:56%;left:22%;top:40%',cap:'width:56%;left:22%;top:1%',beanie:'width:58%;left:21%;top:-2%',headphones:'width:70%;left:15%;top:5%',bow:'width:32%;left:54%;top:3%;transform:rotate(12deg)'};
+      const outfitPos={hoodie:'width:90%;left:5%;bottom:-10%',dungarees:'width:84%;left:8%;bottom:-24%',varsity:'width:90%;left:5%;bottom:-11%'};
+      const accPos={glasses_round:'width:44%;left:28%;top:37%',glasses_star:'width:46%;left:27%;top:36%',cap:'width:50%;left:25%;top:-1%',beanie:'width:52%;left:24%;top:-3%',headphones:'width:62%;left:19%;top:3%',bow:'width:28%;left:56%;top:2%;transform:rotate(12deg)'};
       return `<div style="position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:${AVATAR_BGS[a.bg]};border:${AVATAR_FRAMES[a.frame]};box-sizing:border-box">
-        <img src="${charImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt=""/>
+        <img src="${charImg}" style="position:absolute;left:0;top:-1.5%;width:100%;height:103%;object-fit:cover" alt=""/>
         ${a.outfit!=='none'?`<img src="${AVATAR_ART['outfit_'+a.outfit]}" style="position:absolute;${outfitPos[a.outfit]}" alt=""/>`:''}
         ${a.acc!=='none'?`<img src="${AVATAR_ART['acc_'+a.acc]}" style="position:absolute;${accPos[a.acc]}" alt=""/>`:''}
         <img src="${buddy.image}" style="position:absolute;width:34%;right:2%;bottom:2%;filter:drop-shadow(0 3px 4px rgba(90,40,80,.35))" alt=""/>
