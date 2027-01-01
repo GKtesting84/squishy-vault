@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Squishy Vault" />
-  <title>Squishy Vault v1.7 — 11+ Revision &amp; Trading</title>
+  <title>Squishy Vault v1.8 — 11+ Revision &amp; Trading</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -276,7 +276,7 @@
       <div id="profile-list" class="flex flex-wrap justify-center gap-3"></div>
       <div id="avatar-editor" class="hidden flex-col gap-3">
         <div class="flex flex-col sm:flex-row gap-4 items-center">
-          <div class="wood-cubby rounded-3xl p-3 shrink-0"><div id="avatar-preview" class="w-40 h-48"></div></div>
+          <div class="wood-cubby rounded-3xl p-3 shrink-0"><div id="avatar-preview" class="w-44 h-44"></div></div>
           <div class="flex-1 w-full flex flex-col gap-3">
             <label class="text-xs font-extrabold text-[#7c5c7d]">Username
               <input id="username-input" maxlength="16" placeholder="e.g. SquishyQueen" class="mt-1 w-full rounded-xl border-2 border-[#e9d5ff] bg-white px-3 py-2 text-sm font-bold text-[#4a3531]" />
@@ -285,7 +285,7 @@
           </div>
         </div>
         <div>
-          <p class="text-xs font-extrabold text-[#7c5c7d] mb-1.5">Bag charm — pick a squishy you own 👜</p>
+          <p class="text-xs font-extrabold text-[#7c5c7d] mb-1.5">Squishy buddy — pick a squishy you own 🧸</p>
           <div id="charm-picker" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-1"></div>
         </div>
         <div class="flex gap-2">
@@ -3521,109 +3521,48 @@
       }
     };
 
-    function avatarSVG(a){
-      const skin=SKIN_TONES[a.skin], hair=HAIR_COLOURS[a.hairColour], top=TOP_COLOURS[a.top], bottom=BOTTOM_COLOURS[a.bottom], bag=BAG_COLOURS[a.bag];
-      const charmItem = SQUISHY_CATALOGUE.find(s=>s.id===a.charm) || SQUISHY_CATALOGUE[0];
-      const uid = Math.random().toString(36).slice(2,8);
-      let hairBack='', hairFront='';
-      const shine = `<path d="M74 44 Q92 30 112 34" stroke="rgba(255,255,255,0.55)" stroke-width="6" stroke-linecap="round" fill="none"/>`;
-      if(a.hairStyle==='long'){
-        hairBack=`<path d="M100 16 C60 16 48 52 52 92 L46 150 Q64 140 70 118 L72 150 Q84 138 86 116 L114 116 Q116 138 128 150 L130 118 Q136 140 154 150 L148 92 C152 52 140 16 100 16Z" fill="url(#hg${uid})"/>`;
-        hairFront=`<path d="M58 66 C58 30 76 16 100 16 C124 16 142 30 142 66 C132 44 118 40 104 48 C96 40 74 42 58 66Z" fill="url(#hg${uid})"/>${shine}`;
-      }
-      if(a.hairStyle==='bob'){
-        hairBack=`<path d="M100 14 C58 14 46 50 50 96 Q52 118 72 116 L74 92 L126 92 L128 116 Q148 118 150 96 C154 50 142 14 100 14Z" fill="url(#hg${uid})"/>`;
-        hairFront=`<path d="M56 64 C58 28 78 14 100 14 C122 14 142 28 144 64 C134 42 116 38 100 46 C84 38 66 42 56 64Z" fill="url(#hg${uid})"/>${shine}`;
-      }
-      if(a.hairStyle==='bun'){
-        hairFront=`<circle cx="100" cy="16" r="17" fill="url(#hg${uid})"/><path d="M88 8 Q100 0 112 8" stroke="rgba(255,255,255,0.5)" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M58 68 C58 32 78 18 100 18 C122 18 142 32 142 68 C130 44 114 40 100 48 C86 40 70 44 58 68Z" fill="url(#hg${uid})"/>${shine}`;
-      }
-      if(a.hairStyle==='short'){
-        hairFront=`<path d="M56 72 C54 30 76 14 100 14 C124 14 146 30 144 72 L132 58 L128 74 L116 54 L104 70 L92 52 L80 70 L70 54 L64 72Z" fill="url(#hg${uid})"/>${shine}`;
-      }
-      if(a.hairStyle==='spiky'){
-        hairFront=`<path d="M58 70 L62 34 L80 48 L88 16 L104 42 L120 14 L128 44 L146 30 L142 70 C130 46 114 40 100 48 C84 40 68 46 58 70Z" fill="url(#hg${uid})"/>${shine}`;
-      }
-      if(a.hairStyle==='curly'){
-        hairBack=[[64,52],[60,80],[140,52],[140,80]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="19" fill="url(#hg${uid})"/>`).join('');
-        hairFront=[[72,34],[92,24],[112,24],[130,36],[58,52],[142,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="18" fill="url(#hg${uid})"/>`).join('')
-          +`<path d="M70 40 Q90 26 112 32" stroke="rgba(255,255,255,0.5)" stroke-width="6" stroke-linecap="round" fill="none"/>`;
-      }
-      return `<svg viewBox="0 0 200 240" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="hg${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hair}"/><stop offset="1" stop-color="${hair}" stop-opacity="0.72"/></linearGradient>
-          <linearGradient id="tg${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${top}" stop-opacity="0.75"/></linearGradient>
-          <linearGradient id="bg${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bag}"/><stop offset="1" stop-color="${bag}" stop-opacity="0.78"/></linearGradient>
-          <radialGradient id="sg${uid}" cx="0.5" cy="0.38" r="0.75"><stop offset="0" stop-color="${skin}"/><stop offset="1" stop-color="${skin}" stop-opacity="0.88"/></radialGradient>
-        </defs>
-        <ellipse cx="100" cy="232" rx="46" ry="7" fill="rgba(120,70,110,0.18)"/>
-        ${hairBack}
-        <rect x="82" y="188" width="14" height="36" rx="7" fill="url(#sg${uid})"/>
-        <rect x="104" y="188" width="14" height="36" rx="7" fill="url(#sg${uid})"/>
-        <path d="M74 222 Q89 214 98 222 L98 230 Q86 234 74 230Z" fill="#fff" stroke="#e9c6da" stroke-width="2"/>
-        <path d="M102 222 Q111 214 126 222 L126 230 Q114 234 102 230Z" fill="#fff" stroke="#e9c6da" stroke-width="2"/>
-        <path d="M66 146 Q100 134 134 146 L142 192 Q100 204 58 192Z" fill="${bottom}"/>
-        <path d="M58 192 Q72 200 86 193 Q100 201 114 193 Q128 200 142 192 L140 198 Q100 210 60 198Z" fill="rgba(255,255,255,0.35)"/>
-        <path d="M64 104 Q100 90 136 104 L132 152 Q100 164 68 152Z" fill="url(#tg${uid})"/>
-        <path d="M84 98 Q100 110 116 98 Q112 116 100 116 Q88 116 84 98Z" fill="#fff" opacity="0.85"/>
-        <circle cx="100" cy="132" r="5" fill="#fff" opacity="0.9"/>
-        <path d="M68 108 Q44 128 48 156" stroke="url(#sg${uid})" stroke-width="16" stroke-linecap="round" fill="none"/>
-        <path d="M66 104 Q52 114 50 128 L68 134 Q70 118 76 110Z" fill="url(#tg${uid})"/>
-        <path d="M132 108 Q152 124 150 144" stroke="url(#sg${uid})" stroke-width="16" stroke-linecap="round" fill="none"/>
-        <path d="M134 104 Q148 114 150 128 L132 134 Q130 118 124 110Z" fill="url(#tg${uid})"/>
-        <path d="M72 96 L148 160" stroke="url(#bg${uid})" stroke-width="8" stroke-linecap="round"/>
-        <rect x="122" y="148" width="58" height="50" rx="16" fill="url(#bg${uid})"/>
-        <path d="M122 164 Q151 180 180 164 L180 178 Q151 194 122 178Z" fill="rgba(255,255,255,0.28)"/>
-        <path d="M151 176 c-3-6-14-4-14 3 c0 6 8 9 14 14 c6-5 14-8 14-14 c0-7-11-9-14-3Z" fill="#fff" opacity="0.95"/>
-        <line x1="172" y1="194" x2="172" y2="204" stroke="#c9a227" stroke-width="3"/>
-        <circle cx="172" cy="218" r="17" fill="#fff" stroke="#f3c6dd" stroke-width="3"/>
-        <image href="${charmItem.image}" x="157" y="203" width="30" height="30"/>
-        <rect x="91" y="88" width="18" height="20" rx="8" fill="url(#sg${uid})"/>
-        <circle cx="57" cy="70" r="9" fill="url(#sg${uid})"/><circle cx="143" cy="70" r="9" fill="url(#sg${uid})"/>
-        <ellipse cx="100" cy="64" rx="44" ry="42" fill="url(#sg${uid})"/>
-        ${hairFront}
-        <path d="M72 58 Q80 53 88 58" stroke="${hair}" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-        <path d="M112 58 Q120 53 128 58" stroke="${hair}" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-        <ellipse cx="81" cy="72" rx="7" ry="10" fill="#33222b"/>
-        <ellipse cx="119" cy="72" rx="7" ry="10" fill="#33222b"/>
-        <circle cx="83.5" cy="67" r="3" fill="#fff"/><circle cx="121.5" cy="67" r="3" fill="#fff"/>
-        <circle cx="79" cy="77" r="1.8" fill="#fff" opacity="0.9"/><circle cx="117" cy="77" r="1.8" fill="#fff" opacity="0.9"/>
-        <path d="M73 64 L67 59 M127 64 L133 59" stroke="#33222b" stroke-width="3" stroke-linecap="round"/>
-        <path d="M97 80 Q100 82 103 80" stroke="rgba(160,90,80,0.7)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-        <path d="M91 88 Q100 97 109 88 Q104 102 100 102 Q96 102 91 88Z" fill="#c94f6d"/>
-        <path d="M95 96 Q100 93 105 96 Q102 101 100 101 Q98 101 95 96Z" fill="#ff9eb5"/>
-        <ellipse cx="68" cy="86" rx="10" ry="6" fill="#ff9eb5" opacity="0.65"/>
-        <ellipse cx="132" cy="86" rx="10" ry="6" fill="#ff9eb5" opacity="0.65"/>
-        <path d="M62 82 l2 4 M66 81 l1 4 M138 82 l-2 4 M134 81 l-1 4" stroke="#ff7ab2" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
-      </svg>`;
+    function avatarSVG(rawA){
+      const a=migrateAvatar(rawA);
+      const buddy=SQUISHY_CATALOGUE.find(x=>x.id===a.buddy)||SQUISHY_CATALOGUE[0];
+      const charImg=AVATAR_ART[AVATAR_CHARS[a.char]+(a.expr?'_expr':'')];
+      const outfitPos={hoodie:'width:72%;left:14%;bottom:-4%',dungarees:'width:66%;left:17%;bottom:-16%',varsity:'width:72%;left:14%;bottom:-5%'};
+      const accPos={glasses_round:'width:54%;left:23%;top:41%',glasses_star:'width:56%;left:22%;top:40%',cap:'width:56%;left:22%;top:1%',beanie:'width:58%;left:21%;top:-2%',headphones:'width:70%;left:15%;top:5%',bow:'width:32%;left:54%;top:3%;transform:rotate(12deg)'};
+      return `<div style="position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:${AVATAR_BGS[a.bg]};border:${AVATAR_FRAMES[a.frame]};box-sizing:border-box">
+        <img src="${charImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt=""/>
+        ${a.outfit!=='none'?`<img src="${AVATAR_ART['outfit_'+a.outfit]}" style="position:absolute;${outfitPos[a.outfit]}" alt=""/>`:''}
+        ${a.acc!=='none'?`<img src="${AVATAR_ART['acc_'+a.acc]}" style="position:absolute;${accPos[a.acc]}" alt=""/>`:''}
+        <img src="${buddy.image}" style="position:absolute;width:34%;right:2%;bottom:2%;filter:drop-shadow(0 3px 4px rgba(90,40,80,.35))" alt=""/>
+      </div>`;
     }
 
     function renderAvatarPreview(){ document.getElementById('avatar-preview').innerHTML = avatarSVG(editingAvatar); }
-    function swatchRow(label, colours, key){
-      return `<div class="flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-extrabold text-[#7c5c7d] w-16">${label}</span>` +
-        colours.map((c,i)=>`<button data-av="${key}:${i}" class="w-7 h-7 rounded-full border-2 ${editingAvatar[key]===i?'border-[#be185d] scale-110':'border-white shadow'}" style="background:${c}"></button>`).join('') + `</div>`;
+    function avRow(label, inner){
+      return `<div class="flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-extrabold text-[#7c5c7d] w-16">${label}</span>${inner}</div>`;
+    }
+    function avBtn(key,val,label,active,img){
+      return `<button data-av="${key}:${val}" title="${label}" class="rounded-2xl border-2 overflow-hidden bg-white ${active?'border-[#be185d] scale-105':'border-[#e9d5ff]'} ${img?'w-11 h-11 p-0.5':'px-2.5 py-1 text-[11px] font-extrabold text-[#7c5c7d]'}">${img?`<img src="${img}" class="w-full h-full object-contain pointer-events-none" alt="${label}"/>`:label}</button>`;
     }
     function renderAvatarOptions(){
+      editingAvatar=migrateAvatar(editingAvatar);
       document.getElementById('avatar-options').innerHTML =
-        swatchRow('Skin', SKIN_TONES, 'skin') +
-        `<div class="flex items-center gap-1.5 flex-wrap"><span class="text-[11px] font-extrabold text-[#7c5c7d] w-16">Hair style</span>` +
-        HAIR_STYLES.map(s=>`<button data-av="hairStyle:${s}" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border-2 ${editingAvatar.hairStyle===s?'bg-[#fdf2f8] border-[#be185d] text-[#be185d]':'bg-white border-[#e9d5ff] text-[#7c5c7d]'}">${s}</button>`).join('') + `</div>` +
-        swatchRow('Hair', HAIR_COLOURS, 'hairColour') +
-        swatchRow('Top', TOP_COLOURS, 'top') +
-        swatchRow('Bottoms', BOTTOM_COLOURS, 'bottom') +
-        swatchRow('Bag', BAG_COLOURS, 'bag');
+        avRow('Character', AVATAR_CHARS.map((c,i)=>avBtn('char',i,'Character '+(i+1),editingAvatar.char===i,AVATAR_ART[c])).join('')) +
+        avRow('Expression', avBtn('expr',0,'Happy 😊',editingAvatar.expr===0)+avBtn('expr',1,editingAvatar.char%2?'Wow 😮':'Wink 😉',editingAvatar.expr===1)) +
+        avRow('Outfit', AVATAR_OUTFITS.map(([v,l])=>avBtn('outfit',v,l,editingAvatar.outfit===v, v==='none'?null:AVATAR_ART['outfit_'+v])).join('')) +
+        avRow('Accessory', AVATAR_ACCS.map(([v,l])=>avBtn('acc',v,l,editingAvatar.acc===v, v==='none'?null:AVATAR_ART['acc_'+v])).join('')) +
+        avRow('Backdrop', AVATAR_BGS.map((c,i)=>`<button data-av="bg:${i}" class="w-7 h-7 rounded-full border-2 ${editingAvatar.bg===i?'border-[#be185d] scale-110':'border-white shadow'}" style="background:${c}"></button>`).join('')) +
+        avRow('Frame', AVATAR_FRAMES.map((f,i)=>`<button data-av="frame:${i}" class="w-7 h-7 rounded-lg bg-white ${editingAvatar.frame===i?'ring-2 ring-[#be185d] scale-110':''}" style="border:${f==='none'?'2px solid #e9d5ff':f}"></button>`).join(''));
       document.querySelectorAll('[data-av]').forEach(b=>b.addEventListener('click',()=>{
         const [k,v]=b.dataset.av.split(':');
-        editingAvatar[k] = isNaN(+v) ? v : +v;
+        editingAvatar[k] = (k==='char'||k==='expr'||k==='bg'||k==='frame') ? +v : v;
         renderAvatarOptions(); renderAvatarPreview();
       }));
-      const ownedIds = SQUISHY_CATALOGUE.filter(s=>(save.owned[s.id]||0)>0);
-      const charmPool = editingNew ? [SQUISHY_CATALOGUE[0]] : (ownedIds.length?ownedIds:[SQUISHY_CATALOGUE[0]]);
-      if(!charmPool.some(s=>s.id===editingAvatar.charm)) editingAvatar.charm = charmPool[0].id;
-      document.getElementById('charm-picker').innerHTML = charmPool.map(s=>
-        `<button data-charm="${s.id}" title="${s.name}" class="w-14 h-14 rounded-2xl border-2 p-1 bg-white ${editingAvatar.charm===s.id?'border-[#be185d] scale-105':'border-[#e9d5ff]'}">${renderSquishyVisual(s)}</button>`).join('');
+      const ownedIds = SQUISHY_CATALOGUE.filter(x=>(save.owned[x.id]||0)>0);
+      const buddyPool = editingNew ? [SQUISHY_CATALOGUE[0]] : (ownedIds.length?ownedIds:[SQUISHY_CATALOGUE[0]]);
+      if(!buddyPool.some(x=>x.id===editingAvatar.buddy)) editingAvatar.buddy = buddyPool[0].id;
+      document.getElementById('charm-picker').innerHTML = buddyPool.map(x=>
+        `<button data-charm="${x.id}" title="${x.name}" class="w-14 h-14 rounded-2xl border-2 p-1 bg-white ${editingAvatar.buddy===x.id?'border-[#be185d] scale-105':'border-[#e9d5ff]'}">${renderSquishyVisual(x)}</button>`).join('');
       document.querySelectorAll('[data-charm]').forEach(b=>b.addEventListener('click',()=>{
-        editingAvatar.charm=b.dataset.charm; renderAvatarOptions(); renderAvatarPreview();
+        editingAvatar.buddy=b.dataset.charm; renderAvatarOptions(); renderAvatarPreview();
       }));
     }
 
@@ -3633,7 +3572,7 @@
         const pr = profileStore.profiles[n];
         const unlocked = SQUISHY_CATALOGUE.filter(s=>((pr.save&&pr.save.owned)||{})[s.id]>0).length;
         return `<button data-profile="${n}" class="btn-bouncy w-28 rounded-3xl border-2 border-[#e9d5ff] bg-white p-2 flex flex-col items-center gap-1">
-          <div class="w-20 h-24 pointer-events-none">${avatarSVG(pr.avatar||defaultAvatar())}</div>
+          <div class="w-20 h-20 pointer-events-none">${avatarSVG(pr.avatar||defaultAvatar())}</div>
           <span class="text-xs font-extrabold text-[#4a3531] truncate w-full text-center">${n}</span>
           <span class="text-[10px] font-bold text-[#7c5c7d]">${unlocked} / 100 squishies</span></button>`;
       }).join('');
@@ -3646,10 +3585,10 @@
       const editor=document.getElementById('avatar-editor');
       if(mode==='edit'){
         editingNew=false;
-        editingAvatar = JSON.parse(JSON.stringify(profileStore.profiles[currentPlayer].avatar||defaultAvatar()));
+        editingAvatar = migrateAvatar(JSON.parse(JSON.stringify(profileStore.profiles[currentPlayer].avatar||defaultAvatar())));
         document.getElementById('username-input').value=currentPlayer;
         document.getElementById('username-input').disabled=true;
-        document.getElementById('player-overlay-sub').textContent='Customise your avatar — your bag charm can be any squishy you own!';
+        document.getElementById('player-overlay-sub').textContent='Customise your avatar — your buddy can be any squishy you own!';
         document.getElementById('profile-list').classList.add('hidden');
         document.getElementById('btn-new-player').classList.add('hidden');
         document.getElementById('btn-switch-player').classList.remove('hidden');
